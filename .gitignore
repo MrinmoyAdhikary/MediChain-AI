@@ -14,3 +14,10 @@ __pycache__/
 .mypy_cache/
 .pip-cache/
 pip-wheel-metadata/
+
+# Node / MERN
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
