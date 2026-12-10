@@ -49,7 +49,7 @@ function readFileAsDataUrl(file) {
   });
 }
 
-export default function PatientPortalPage() {
+export default function PatientPortalPage({ session, onSignOut }) {
   const [portalData, setPortalData] = useState(INITIAL_PORTAL_DATA);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -64,7 +64,8 @@ export default function PatientPortalPage() {
           setPortalData(data);
         }
       })
-      .catch(() => {
+      .catch((error) => {
+        if (error.message.includes('session has expired') || error.message.includes('Authentication is required')) onSignOut();
         // Keep initial portal view when backend is offline
       });
 
@@ -119,7 +120,7 @@ export default function PatientPortalPage() {
 
   return (
     <div className="portal-shell">
-      <TopNavbar patient={portalData.patient} />
+      <TopNavbar patient={portalData.patient} onSignOut={onSignOut} />
 
       <main className="portal-main">
         <div className="portal-grid">
