@@ -65,7 +65,14 @@ export default function PatientPortalPage({ session, onSignOut }) {
         }
       })
       .catch((error) => {
-        if (error.message.includes('session has expired') || error.message.includes('Authentication is required')) onSignOut();
+        if (
+          error.status === 401 ||
+          error.status === 403 ||
+          error.message.includes('session has expired') ||
+          error.message.includes('Authentication is required')
+        ) {
+          onSignOut();
+        }
         // Keep initial portal view when backend is offline
       });
 

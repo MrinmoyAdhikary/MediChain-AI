@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { apiRequest } from '../../services/api.js';
 
 const EMPTY_REGISTRATION = { firstName: '', lastName: '', phone: '', email: '', dateOfBirth: '', gender: '', password: '' };
 
@@ -21,13 +22,13 @@ export default function PatientAuthPage({ onAuthenticated }) {
   async function submit(event) {
     event.preventDefault(); setError(''); setIsSubmitting(true);
     try {
-      const response = await fetch(`/api/auth/${mode === 'register' ? 'register' : 'login'}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values),
+      const data = await apiRequest(`/auth/${mode === 'register' ? 'register' : 'login'}`, {
+        method: 'POST',
+        auth: false,
+        body: JSON.stringify(values),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Unable to authenticate.');
       onAuthenticated(data);
-    } catch (requestError) { setError(requestError.message); } finally { setIsSubmitting(false); }
+    } catch (requestError) { setError(requestError.message || 'Unable to authenticate.'); } finally { setIsSubmitting(false); }
   }
 
   return <main className="auth-page"><section className="auth-card" aria-labelledby="auth-title">

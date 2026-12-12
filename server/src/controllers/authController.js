@@ -18,6 +18,9 @@ function publicPatient(patient) {
 }
 
 function createToken(patient) {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('Server JWT_SECRET is not configured.');
+  }
   return jwt.sign({ sub: patient._id.toString(), role: 'patient' }, process.env.JWT_SECRET, {
     expiresIn: TOKEN_DURATION,
   });
@@ -47,6 +50,10 @@ function validateRegistration(body) {
 
 export async function registerPatient(req, res, next) {
   try {
+    if (!process.env.JWT_SECRET) {
+      res.status(500);
+      throw new Error('Server JWT_SECRET is not configured.');
+    }
     const message = validateRegistration(req.body || {});
     if (message) {
       res.status(400);
