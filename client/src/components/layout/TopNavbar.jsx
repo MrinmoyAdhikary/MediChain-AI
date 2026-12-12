@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function TopNavbar({ patient }) {
+export default function TopNavbar({ patient, onSignOut }) {
   const name = patient?.name || 'Jordan';
   const patientId = patient?.patientId || 'MC-8942';
   const isOnline = patient?.portalOnline ?? true;
@@ -31,6 +31,7 @@ export default function TopNavbar({ patient }) {
             <div className="user-id">(Patient ID: {patientId})</div>
           </div>
         </div>
+        <button className="sign-out-button" type="button" onClick={onSignOut}>Sign out</button>
       </div>
     </header>
   );

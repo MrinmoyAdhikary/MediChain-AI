@@ -40,10 +40,10 @@ export const DEFAULT_PORTAL_DATA = {
  * Fetch the active patient health portal state.
  * Falls back to default portal data when MongoDB is not connected or empty.
  */
-export async function getCurrentPortalData(_req, res, next) {
+export async function getCurrentPortalData(req, res, next) {
   try {
     if (mongoose.connection.readyState === 1) {
-      const latest = await ScanReport.findOne({ patientId: 'MC-8942' })
+      const latest = await ScanReport.findOne({ patientId: req.patient.patientId })
         .sort({ createdAt: -1 })
         .lean();
 
@@ -75,7 +75,10 @@ export async function getCurrentPortalData(_req, res, next) {
       }
     }
 
-    return res.status(200).json(DEFAULT_PORTAL_DATA);
+    return res.status(200).json({
+      ...DEFAULT_PORTAL_DATA,
+      patient: { name: `${req.patient.firstName} ${req.patient.lastName}`, patientId: req.patient.patientId, portalOnline: true },
+    });
   } catch (error) {
     return next(error);
   }
@@ -100,8 +103,8 @@ export async function analyzeScan(req, res, next) {
 
     if (mongoose.connection.readyState === 1) {
       await ScanReport.create({
-        patientId: DEFAULT_PORTAL_DATA.patient.patientId,
-        patientName: DEFAULT_PORTAL_DATA.patient.name,
+        patientId: req.patient.patientId,
+        patientName: `${req.patient.firstName} ${req.patient.lastName}`,
         fileName: inferenceResult.scan.fileName,
         uploadStatus: inferenceResult.scan.uploadStatus,
         prediction: inferenceResult.analysis.prediction,
@@ -117,7 +120,7 @@ export async function analyzeScan(req, res, next) {
     }
 
     return res.status(200).json({
-      patient: DEFAULT_PORTAL_DATA.patient,
+      patient: { name: `${req.patient.firstName} ${req.patient.lastName}`, patientId: req.patient.patientId, portalOnline: true },
       ...inferenceResult,
     });
   } catch (error) {
