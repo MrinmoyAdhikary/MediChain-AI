@@ -21,3 +21,8 @@ dist/
 .env
 .env.local
 .env.*.local
+
+# Datasets & local training/testing image folders
+Datasets/
+Testing/
+Training/
